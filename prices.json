@@ -10,7 +10,8 @@
   "api_hits": [
     "https://www.manulife.com.hk/zh-hk/individual/fund-price/mpf.html/v2/fundlist?product=%E5%AE%8F%E5%88%A9%E7%92%B0%E7%90%8",
     "https://www.manulife.com.hk/etc.clientlibs/coremfc/clientlibs/pwsa-ng-funds.min.js",
-    "https://www.manulife.com.hk/bin/funds/fundslist?productLine=mpf&overrideLocale=zh_Hant_HK&productId=8"
+    "https://www.manulife.com.hk/bin/funds/fundslist?productLine=mpf&overrideLocale=zh_Hant_HK&productId=8",
+    "https://www.googleadservices.com/pagead/conversion/936999825/?random=1796637649325&cv=11&fst=1796637649325&fmt=7&bg=ffff"
   ],
   "funds": {
     "DHK121": {
