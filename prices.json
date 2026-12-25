@@ -1,11 +1,37 @@
 {
   "as_of": "23/12/2026",
   "is_auto": true,
+  "version": "V17 P0",
+  "live_n": 28,
+  "fallback_codes": [
+    "DHK121"
+  ],
+  "hkifa": {
+    "date": "24/12/2026",
+    "core": {
+      "index": 183.9,
+      "mtd": 0.33,
+      "daily": 0.44,
+      "date": "24/12/2026"
+    },
+    "age65": {
+      "index": 121.87,
+      "mtd": 0.09,
+      "daily": 0.14,
+      "date": "24/12/2026"
+    },
+    "source": "hkifa_rp"
+  },
   "debug_logs": [
+    "hkifa 200 len 64015",
+    "hkifa parsed Core 183.9 +0.44% Age65 121.87 +0.14% as of 24/12/2026",
+    "api direct 403 len 409",
+    "api direct 得 0 隻, 轉 Stealth",
     "launch real Chrome OK",
     "goto stealth https://www.manulife.com.hk/zh-hk/individual/fund-price/mpf.html/v2/fundlist?product=%E5%AE%8F%E5%88%A9%E7%92%B0%E7%90%83%E7%B2%BE%E9%81%B8%28%E5%BC%B7%E7%A9%8D%E9%87%91%29%E8%A8%88%E5%8A%83&productId=8",
     "stealth inner len 7610 head: 保安提示： 對涉嫌與宏利有關的可疑電話、電郵、網站、應用程式和即時電子訊息內的超連結等請保持警惕。 慎防虛假短訊！本公司僅會使用以#Manulife開頭的「已登記短訊發送人名稱」向香港手機號碼用戶發送短訊。若收到任何冒充本公司的可疑短訊或連結，請勿回覆、點擊或開啟短訊中的任何連結。請按此了解更多。 宏利及其代理人不 ... 查看更多 |  | 本網站使用Cookies以提升閣下的瀏覽體驗。有關我們所使用的Cookies，以及我們如何收集、使用及保障個人資料的詳情，請參閱《Cookies的使用》及《私隱政策》。繼續瀏覽本網站即表示閣下確認並同意我們使用Cookies。 |  | 同意 |  | 重要通知：資訊安全事件 - 我們於2026年12月3日發現一個並非供客戶直接使用的應用程式遭未經授權存取，當中載有部分客戶及代理人的資料。 我們已立即採取管控措施阻截未經授權的存取，並已向香港及澳門相關執法、私隱及監管機構通",
-    "stealth parsed 26 dates: 23/12/2026"
+    "stealth parsed 26 dates: 23/12/2026",
+    "build_final live 28/29 fallback DHK121 DIS148=manulife_auto_api DIS149=manulife_auto_api"
   ],
   "api_hits": [
     "https://www.manulife.com.hk/zh-hk/individual/fund-price/mpf.html/v2/fundlist?product=%E5%AE%8F%E5%88%A9%E7%92%B0%E7%90%8",
@@ -29,7 +55,7 @@
       "chg": 0.16,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": 0.63
+      "vs": null
     },
     "SHK123": {
       "zh": "增長基金",
@@ -38,7 +64,7 @@
       "chg": 0.41,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": -2.53
+      "vs": null
     },
     "SHK124": {
       "zh": "進取基金",
@@ -47,7 +73,7 @@
       "chg": 0.51,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": -3.39
+      "vs": null
     },
     "SHK125": {
       "zh": "保守基金",
@@ -56,7 +82,7 @@
       "chg": 0.01,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": 0.25
+      "vs": null
     },
     "SHK126": {
       "zh": "香港股票基金",
@@ -65,7 +91,7 @@
       "chg": 1.29,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": -3.24
+      "vs": null
     },
     "SHK127": {
       "zh": "國際股票基金",
@@ -74,7 +100,7 @@
       "chg": 0.69,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": -3.57
+      "vs": null
     },
     "SHK128": {
       "zh": "亞太股票基金",
@@ -83,7 +109,7 @@
       "chg": -0.19,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": -8.59
+      "vs": null
     },
     "SHK129": {
       "zh": "歐洲股票基金",
@@ -92,7 +118,7 @@
       "chg": 0.85,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": 2.79
+      "vs": null
     },
     "SHK130": {
       "zh": "北美股票基金",
@@ -101,7 +127,7 @@
       "chg": 1.06,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": -0.27
+      "vs": null
     },
     "SHK131": {
       "zh": "日本股票基金",
@@ -110,7 +136,7 @@
       "chg": -0.67,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": -3.37
+      "vs": null
     },
     "SHK132": {
       "zh": "香港債券基金",
@@ -119,7 +145,7 @@
       "chg": -0.01,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": 1.74
+      "vs": null
     },
     "SHK133": {
       "zh": "國際債券基金",
@@ -128,7 +154,7 @@
       "chg": -0.15,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": 1.92
+      "vs": null
     },
     "SHK134": {
       "zh": "富達增長基金",
@@ -137,7 +163,7 @@
       "chg": 0.42,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": -4.67
+      "vs": null
     },
     "SHK135": {
       "zh": "富達平穩增長基金",
@@ -146,7 +172,7 @@
       "chg": 0.21,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": -5.22
+      "vs": null
     },
     "SHK136": {
       "zh": "中華威力基金",
@@ -155,7 +181,7 @@
       "chg": -0.76,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": -10.97
+      "vs": null
     },
     "SHK137": {
       "zh": "康健護理基金",
@@ -164,7 +190,7 @@
       "chg": 0.69,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": 9.48
+      "vs": null
     },
     "SHK138": {
       "zh": "智優逸退休基金",
@@ -173,7 +199,7 @@
       "chg": 0.28,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": 2.2
+      "vs": null
     },
     "SHK140": {
       "zh": "2025退休基金",
@@ -182,7 +208,7 @@
       "chg": 0.29,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": 18.35
+      "vs": null
     },
     "SHK141": {
       "zh": "2030退休基金",
@@ -191,7 +217,7 @@
       "chg": 0.41,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": 9.99
+      "vs": null
     },
     "SHK142": {
       "zh": "2035退休基金",
@@ -200,7 +226,7 @@
       "chg": 0.53,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": 9.43
+      "vs": null
     },
     "SHK143": {
       "zh": "2040退休基金",
@@ -209,7 +235,7 @@
       "chg": 0.63,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": 8.32
+      "vs": null
     },
     "SHK144": {
       "zh": "2045退休基金",
@@ -218,7 +244,7 @@
       "chg": 0.65,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": 9.48
+      "vs": null
     },
     "SHK145": {
       "zh": "恒指ESG基金",
@@ -227,7 +253,7 @@
       "chg": 1.99,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": -3.73
+      "vs": null
     },
     "SHK146": {
       "zh": "可持續亞太債券基金",
@@ -236,7 +262,7 @@
       "chg": -0.03,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": 1.34
+      "vs": null
     },
     "SHK147": {
       "zh": "人民幣債券基金",
@@ -245,25 +271,35 @@
       "chg": 0.0,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": 0.44
+      "vs": null
     },
     "SHK148": {
       "zh": "核心累積基金 DIS",
       "cat": "dis",
-      "price": 19.063,
-      "chg": 0.89,
-      "date": "04/11/2026",
-      "source": "fallback",
-      "vs": 0.34
+      "price": 18.576,
+      "chg": 0.35656401944894084,
+      "date": "23/12/2026",
+      "source": "manulife_auto_api",
+      "vs": null,
+      "ytd": 4.32438503875099,
+      "y1": 4.11388857751376,
+      "y3": 30.6880540312368,
+      "y5": 25.0993332884369,
+      "y10": 0.0
     },
     "SHK149": {
       "zh": "65歲後基金 DIS",
       "cat": "dis",
-      "price": 12.382,
-      "chg": 0.45,
-      "date": "04/11/2026",
-      "source": "fallback",
-      "vs": 1.33
+      "price": 12.289,
+      "chg": 0.07328990228013307,
+      "date": "23/12/2026",
+      "source": "manulife_auto_api",
+      "vs": null,
+      "ytd": 0.737765390605771,
+      "y1": 0.746023938350548,
+      "y3": 10.0573168547376,
+      "y5": 0.392124826403073,
+      "y10": 0.0
     },
     "SHK150": {
       "zh": "退休收益基金",
@@ -272,7 +308,7 @@
       "chg": 0.2,
       "date": "23/12/2026",
       "source": "manulife_auto",
-      "vs": 1.35
+      "vs": null
     }
   }
 }
