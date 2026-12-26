@@ -1,7 +1,8 @@
 import os, json, re, requests, time, urllib.parse
-from datetime import datetime as dt, timedelta
+from datetime import datetime as dt, timedelta, timezone
 BOT_TOKEN = os.getenv('BOT_TOKEN')
 CHAT_ID = os.getenv('CHAT_ID')
+VERSION = 'V17.1'
 
 FALLBACK = {
   'DHK121': {'zh': '利息基金', 'cat': 'guarantee', 'price': None, 'chg': None, 'vs': None, 'date': '04/11/2026'},
@@ -369,9 +370,9 @@ def build_msg(final, is_auto, latest, hkifa=None, live_n=0, fallback_codes=None)
     data_ok = bool(is_auto) and live_n >= 20 and dis_live
     msg = ''
     if is_auto:
-        msg += '📊 宏利全29基金 AI日報 - ' + today + ' [V17 P0 ✅]\n'
+        msg += '📊 宏利全29基金 AI日報 - ' + today + ' [' + VERSION + ' ✅]\n'
     else:
-        msg += '📊 宏利全29基金 AI日報 - ' + today + ' [V17 P0 備援價]\n'
+        msg += '📊 宏利全29基金 AI日報 - ' + today + ' [' + VERSION + ' 備援價]\n'
     msg += '今天 ' + dt.now().strftime('%d/%m/%Y') + ' | 截至 ' + str(latest) + ' | 目標昨日 ' + yest + ' | 29隻\n'
     msg += '數據：即時 ' + str(live_n) + '/29 隻 | 備援 ' + str(len(fallback_codes)) + ' 隻\n'
     if fallback_codes:
@@ -467,14 +468,72 @@ def build_msg(final, is_auto, latest, hkifa=None, live_n=0, fallback_codes=None)
         msg += '\n⚠️ 自動 Debug: ' + ' | '.join(DEBUG_LOGS[:4]) + '\n'
         msg += 'API命中: ' + ', '.join(API_HITS[:2]) + '\n'
     msg += '\n🔗 https://ac7127.github.io/manulife-mpf-tracker/\n'
-    msg += '✅ V17 P0 刪寫死建議 + DIS 雙來源'
+    msg += '✅ ' + VERSION + ' 刪寫死建議 + DIS 雙來源 + Telegram 送出記錄'
     return msg
 
+def _hkt_now():
+    return dt.now(timezone.utc).astimezone(timezone(timedelta(hours=8))).strftime('%d/%m/%Y %H:%M:%S')
+
+def _mask_chat_id(cid):
+    # prices.json 係公開檔（GitHub Pages 會讀到），所以 Chat ID 只留尾 4 位，Token 絕對唔寫入去。
+    s = str(cid or '')
+    return ('***' + s[-4:]) if len(s) >= 4 else '***'
+
+def _check_token():
+    # V17.1：先打 getMe 驗證 Token 有無效，唔好直接去 sendMessage 先至知 401。
+    # getMe 返 401 = Token 已 revoke / 錯；返 200 會帶埋 bot username，方便對返係邊個 Bot。
+    if not BOT_TOKEN:
+        return {'ok': False, 'status': None, 'error': 'missing_token', 'bot_username': None}
+    try:
+        r = requests.get('https://api.telegram.org/bot' + BOT_TOKEN + '/getMe', timeout=15)
+        try:
+            j = r.json()
+        except Exception:
+            j = {}
+        if r.status_code == 200 and j.get('ok'):
+            return {'ok': True, 'status': 200, 'error': None, 'bot_username': (j.get('result') or {}).get('username')}
+        err = (j.get('description') or 'getMe failed') if isinstance(j, dict) else 'getMe failed'
+        return {'ok': False, 'status': r.status_code, 'error': err, 'bot_username': None}
+    except Exception as e:
+        return {'ok': False, 'status': None, 'error': 'connection: ' + str(e)[:200], 'bot_username': None}
+
 def send_safe(text):
+    # V17.1：重寫。舊版只 print 一個 status code 去 workflow log，log 無存檔，
+    # prices.json 又無 Telegram 記錄，所以送失敗都無人知，repo 照 commit 當成功。
+    # 新版：每段最多試 3 次；429 跟 Telegram 嘅 Retry-After（最多等 60 秒）；
+    # 401（Token 錯 / 已 revoke）同 403（Bot 被 block / Chat ID 錯）係永久錯，即停唔重試；
+    # 每次結果（狀態碼、錯誤、message_id、時間）全部寫入 prices.json 嘅 telegram 欄，
+    # 下次跑完一睇就知係成功、Token 錯、定係連唔到 api.telegram.org。
+    delivery = {
+        'version': VERSION,
+        'started_at_hkt': _hkt_now(),
+        'secrets_present': bool(BOT_TOKEN) and bool(CHAT_ID),
+        'chat_id_masked': _mask_chat_id(CHAT_ID) if CHAT_ID else None,
+        'getme': None,
+        'chunks_total': 0,
+        'chunks_sent': 0,
+        'total_chars': len(text),
+        'attempts': [],
+        'status': 'not_started',
+        'last_error': None,
+    }
     if not BOT_TOKEN or not CHAT_ID:
+        delivery['status'] = 'skipped_no_secrets'
+        delivery['last_error'] = 'missing BOT_TOKEN or CHAT_ID secret'
+        delivery['finished_at_hkt'] = _hkt_now()
         print(text)
-        return
+        print('TELEGRAM_DELIVERY status=skipped_no_secrets error=missing BOT_TOKEN or CHAT_ID secret')
+        return delivery
+    delivery['getme'] = _check_token()
+    if not delivery['getme']['ok']:
+        delivery['status'] = 'token_invalid' if delivery['getme'].get('status') == 401 else 'failed'
+        delivery['last_error'] = 'getMe ' + str(delivery['getme'].get('status')) + ': ' + str(delivery['getme'].get('error'))
+        delivery['finished_at_hkt'] = _hkt_now()
+        print('TELEGRAM_DELIVERY status=' + delivery['status'] + ' error=' + str(delivery['last_error']))
+        return delivery
     url = 'https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage'
+    # 切段：Telegram 每則上限 4096 字，留返 3800 做一段
+    chunks = []
     t = text
     while len(t) > 0:
         if len(t) <= 3800:
@@ -483,18 +542,72 @@ def send_safe(text):
             chunk = t[:3800].rsplit('\n', 1)[0]
             if not chunk:
                 chunk = t[:3800]
-        try:
-            r = requests.post(url, json={'chat_id': CHAT_ID, 'text': chunk}, timeout=25)
-            print('Telegram ' + str(r.status_code))
-        except Exception as e:
-            print(str(e))
+        chunks.append(chunk)
         t = t[len(chunk):]
+    delivery['chunks_total'] = len(chunks)
+    permanent_fail = False
+    for i, chunk in enumerate(chunks, start=1):
+        sent = False
+        for attempt in range(1, 4):
+            rec = {'chunk': i, 'attempt': attempt, 'status': None, 'ok': False, 'error_code': None, 'error': None, 'message_id': None}
+            try:
+                r = requests.post(url, json={'chat_id': CHAT_ID, 'text': chunk}, timeout=25)
+                rec['status'] = r.status_code
+                try:
+                    j = r.json()
+                except Exception:
+                    j = {}
+                if r.status_code == 200 and j.get('ok'):
+                    rec['ok'] = True
+                    rec['message_id'] = (j.get('result') or {}).get('message_id')
+                    sent = True
+                else:
+                    rec['error_code'] = j.get('error_code') if isinstance(j, dict) else None
+                    rec['error'] = (j.get('description') or r.text[:200]) if isinstance(j, dict) else r.text[:200]
+                    if r.status_code in (401, 403):
+                        permanent_fail = True
+                delivery['attempts'].append(rec)
+                print('Telegram chunk ' + str(i) + ' attempt ' + str(attempt) + ' ' + str(r.status_code) + ' ' + str(rec.get('error') or 'ok'))
+            except Exception as e:
+                rec['status'] = None
+                rec['error'] = 'connection: ' + str(e)[:200]
+                delivery['attempts'].append(rec)
+                print('Telegram chunk ' + str(i) + ' attempt ' + str(attempt) + ' connection fail ' + str(e)[:200])
+            if sent:
+                break
+            if permanent_fail:
+                break
+            if attempt < 3:
+                # 429：跟 Telegram 指示嘅 Retry-After；其他就等 5 秒、10 秒再試
+                wait = 5 * attempt
+                try:
+                    ra = int(r.headers.get('Retry-After', 0)) if 'r' in locals() and r is not None else 0
+                    if ra:
+                        wait = min(ra, 60)
+                except Exception:
+                    pass
+                time.sleep(wait)
+        if sent:
+            delivery['chunks_sent'] += 1
+        else:
+            delivery['last_error'] = 'chunk ' + str(i) + ': ' + str(delivery['attempts'][-1].get('error'))
+            break
         time.sleep(1.2)
+    if delivery['chunks_sent'] == delivery['chunks_total'] and delivery['chunks_total'] > 0:
+        delivery['status'] = 'sent'
+    elif delivery['chunks_sent'] > 0:
+        delivery['status'] = 'partial'
+    else:
+        delivery['status'] = 'failed'
+    delivery['finished_at_hkt'] = _hkt_now()
+    print('TELEGRAM_DELIVERY status=' + delivery['status'] + ' chunks=' + str(delivery['chunks_sent']) + '/' + str(delivery['chunks_total']) + ' error=' + str(delivery['last_error']))
+    return delivery
 
 if __name__ == '__main__':
     final, is_auto, latest, auto, hkifa, live_n, fallback_codes = build_final()
     m = build_msg(final, is_auto, latest, hkifa=hkifa, live_n=live_n, fallback_codes=fallback_codes)
     print(m)
-    send_safe(m)
+    delivery = send_safe(m)
+    DEBUG_LOGS.append('telegram ' + str(delivery.get('status')) + ' chunks ' + str(delivery.get('chunks_sent')) + '/' + str(delivery.get('chunks_total')) + ' getme ' + str((delivery.get('getme') or {}).get('status')) + ' ' + str(delivery.get('last_error') or ''))
     with open('prices.json', 'w', encoding='utf-8') as f:
-        json.dump({'as_of': str(latest), 'is_auto': is_auto, 'version': 'V17 P0', 'live_n': live_n, 'fallback_codes': fallback_codes, 'hkifa': hkifa, 'debug_logs': DEBUG_LOGS, 'api_hits': API_HITS, 'funds': final}, f, ensure_ascii=False, indent=2)
+        json.dump({'as_of': str(latest), 'is_auto': is_auto, 'version': VERSION, 'live_n': live_n, 'fallback_codes': fallback_codes, 'hkifa': hkifa, 'telegram': delivery, 'debug_logs': DEBUG_LOGS, 'api_hits': API_HITS, 'funds': final}, f, ensure_ascii=False, indent=2)
