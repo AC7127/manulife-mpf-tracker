@@ -23,7 +23,7 @@
     "source": "hkifa_rp"
   },
   "debug_logs": [
-    "hkifa 200 len 64015",
+    "hkifa 200 len 64336",
     "hkifa parsed Core 183.9 +0.44% Age65 121.87 +0.14% as of 24/12/2026",
     "api direct 403 len 409",
     "api direct 得 0 隻, 轉 Stealth",
