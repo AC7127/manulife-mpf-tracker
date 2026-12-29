@@ -7,43 +7,53 @@
     "DHK121"
   ],
   "hkifa": {
-    "date": "24/12/2026",
+    "date": "28/12/2026",
     "core": {
-      "index": 183.9,
-      "mtd": 0.33,
-      "daily": 0.44,
-      "date": "24/12/2026"
+      "index": 183.64,
+      "mtd": 0.19,
+      "daily": -0.15,
+      "date": "28/12/2026"
     },
     "age65": {
-      "index": 121.87,
-      "mtd": 0.09,
-      "daily": 0.14,
-      "date": "24/12/2026"
+      "index": 121.82,
+      "mtd": 0.05,
+      "daily": -0.04,
+      "date": "28/12/2026"
     },
     "source": "hkifa_rp"
   },
   "telegram": {
     "version": "V17.1",
-    "started_at_hkt": "28/12/2026 16:24:53",
+    "started_at_hkt": "29/12/2026 16:31:08",
     "secrets_present": true,
     "chat_id_masked": "***0455",
     "getme": {
-      "ok": false,
-      "status": 404,
-      "error": "Not Found",
-      "bot_username": null
+      "ok": true,
+      "status": 200,
+      "error": null,
+      "bot_username": "mpf_daily_andy_choi_bot"
     },
-    "chunks_total": 0,
-    "chunks_sent": 0,
+    "chunks_total": 1,
+    "chunks_sent": 1,
     "total_chars": 2757,
-    "attempts": [],
-    "status": "failed",
-    "last_error": "getMe 404: Not Found",
-    "finished_at_hkt": "28/12/2026 16:24:54"
+    "attempts": [
+      {
+        "chunk": 1,
+        "attempt": 1,
+        "status": 200,
+        "ok": true,
+        "error_code": null,
+        "error": null,
+        "message_id": 136
+      }
+    ],
+    "status": "sent",
+    "last_error": null,
+    "finished_at_hkt": "29/12/2026 16:31:11"
   },
   "debug_logs": [
-    "hkifa 200 len 64336",
-    "hkifa parsed Core 183.9 +0.44% Age65 121.87 +0.14% as of 24/12/2026",
+    "hkifa 200 len 64342",
+    "hkifa parsed Core 183.64 -0.15% Age65 121.82 -0.04% as of 28/12/2026",
     "api direct 403 len 409",
     "api direct 得 0 隻, 轉 Stealth",
     "launch real Chrome OK",
@@ -51,7 +61,7 @@
     "stealth inner len 7610 head: 保安提示： 對涉嫌與宏利有關的可疑電話、電郵、網站、應用程式和即時電子訊息內的超連結等請保持警惕。 慎防虛假短訊！本公司僅會使用以#Manulife開頭的「已登記短訊發送人名稱」向香港手機號碼用戶發送短訊。若收到任何冒充本公司的可疑短訊或連結，請勿回覆、點擊或開啟短訊中的任何連結。請按此了解更多。 宏利及其代理人不 ... 查看更多 |  | 本網站使用Cookies以提升閣下的瀏覽體驗。有關我們所使用的Cookies，以及我們如何收集、使用及保障個人資料的詳情，請參閱《Cookies的使用》及《私隱政策》。繼續瀏覽本網站即表示閣下確認並同意我們使用Cookies。 |  | 同意 |  | 重要通知：資訊安全事件 - 我們於2026年12月3日發現一個並非供客戶直接使用的應用程式遭未經授權存取，當中載有部分客戶及代理人的資料。 我們已立即採取管控措施阻截未經授權的存取，並已向香港及澳門相關執法、私隱及監管機構通",
     "stealth parsed 26 dates: 23/12/2026",
     "build_final live 28/29 fallback DHK121 DIS148=manulife_auto_api DIS149=manulife_auto_api",
-    "telegram failed chunks 0/0 getme 404 getMe 404: Not Found"
+    "telegram sent chunks 1/1 getme 200 "
   ],
   "api_hits": [
     "https://www.manulife.com.hk/zh-hk/individual/fund-price/mpf.html/v2/fundlist?product=%E5%AE%8F%E5%88%A9%E7%92%B0%E7%90%8",
